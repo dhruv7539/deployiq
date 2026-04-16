@@ -1,0 +1,58 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Image tag to deploy'
+        required: false
+        default: 'latest'
+
+jobs:
+  deploy:
+    name: Deploy to Dev
+    runs-on: ubuntu-latest
+    environment: dev
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set image tag
+        id: tag
+        run: |
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+            echo "tag=${{ github.event.inputs.image_tag }}" >> $GITHUB_OUTPUT
+          else
+            echo "tag=sha-$(echo ${{ github.sha }} | head -c 7)" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v3
+
+      - name: Configure kubeconfig
+        run: |
+          echo "${{ secrets.KUBECONFIG }}" | base64 -d > /tmp/kubeconfig
+          echo "KUBECONFIG=/tmp/kubeconfig" >> $GITHUB_ENV
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v3
+
+      - name: Install DeployIQ CLI
+        run: |
+          go install github.com/dhruv7539/deployiq/cmd/deployiq@latest || true
+
+      - name: Deploy with DeployIQ
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          # TODO(human): Configure KUBECONFIG secret in GitHub repo settings
+          echo "Deploying ghcr.io/${{ github.repository_owner }}/deployiq:${{ steps.tag.outputs.tag }}"
+          # deployiq deploy \
+          #   --release deployiq \
+          #   --namespace production \
+          #   --image ghcr.io/${{ github.repository_owner }}/deployiq:${{ steps.tag.outputs.tag }} \
+          #   --chart ./helm/deployiq \
+          #   --wait
+          echo "Deploy step configured. Uncomment above when KUBECONFIG secret is set."

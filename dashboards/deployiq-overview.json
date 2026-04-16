@@ -1,0 +1,141 @@
+{
+  "title": "DeployIQ Overview",
+  "uid": "deployiq-overview",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "30s",
+  "time": { "from": "now-3h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Total Deployments",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "sum(deployiq_deploys_total)",
+          "legendFormat": "Total"
+        }
+      ],
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area"
+      }
+    },
+    {
+      "id": 2,
+      "title": "Successful Deployments",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 4, "x": 4, "y": 0 },
+      "targets": [
+        {
+          "expr": "sum(deployiq_deploys_total{status=\"success\"})",
+          "legendFormat": "Success"
+        }
+      ],
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "thresholds": {
+          "steps": [{ "color": "green", "value": null }]
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Total Rollbacks",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 4, "x": 8, "y": 0 },
+      "targets": [
+        {
+          "expr": "sum(deployiq_rollbacks_total)",
+          "legendFormat": "Rollbacks"
+        }
+      ],
+      "options": {
+        "colorMode": "background",
+        "thresholds": {
+          "steps": [
+            { "color": "green", "value": null },
+            { "color": "yellow", "value": 1 },
+            { "color": "red", "value": 5 }
+          ]
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Agent Diagnoses",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 4, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "expr": "sum(deployiq_agent_diagnoses_total)",
+          "legendFormat": "Diagnoses"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Deploy Duration (p99)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.99, rate(deployiq_deploy_duration_seconds_bucket[5m]))",
+          "legendFormat": "p99 duration"
+        },
+        {
+          "expr": "histogram_quantile(0.50, rate(deployiq_deploy_duration_seconds_bucket[5m]))",
+          "legendFormat": "p50 duration"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "Deploy Events",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "targets": [
+        {
+          "expr": "rate(deployiq_deploys_total[5m])",
+          "legendFormat": "{{ status }}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "Health Check Failures",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+      "targets": [
+        {
+          "expr": "rate(deployiq_health_check_failures_total[5m])",
+          "legendFormat": "{{ deployment }}"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Agent Diagnoses by Severity",
+      "type": "piechart",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
+      "targets": [
+        {
+          "expr": "sum by (severity) (deployiq_agent_diagnoses_total)",
+          "legendFormat": "{{ severity }}"
+        }
+      ]
+    }
+  ]
+}

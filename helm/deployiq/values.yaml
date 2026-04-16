@@ -1,0 +1,60 @@
+replicaCount: 1
+
+image:
+  repository: ghcr.io/dhruv7539/deployiq
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8080
+
+ingress:
+  enabled: false
+  className: nginx
+  host: deployiq.local
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+
+env:
+  DEPLOYIQ_SERVER_PORT: "8080"
+  DEPLOYIQ_DATABASE_HOST: "postgres"
+  DEPLOYIQ_KAFKA_BROKERS: "kafka:9092"
+  DEPLOYIQ_PROMETHEUS_URL: "http://kube-prometheus-stack-prometheus:9090"
+
+# Set via secrets
+secrets:
+  ANTHROPIC_API_KEY: ""
+  SLACK_WEBHOOK_URL: ""
+  DB_PASSWORD: "deployiq"
+
+serviceMonitor:
+  enabled: true
+  interval: 15s
+  path: /metrics
+
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 10
+
+readinessProbe:
+  httpGet:
+    path: /readyz
+    port: 8080
+  initialDelaySeconds: 5
+  periodSeconds: 5

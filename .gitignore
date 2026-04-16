@@ -1,0 +1,58 @@
+# Binaries
+bin/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test output
+*.test
+coverage.out
+coverage.html
+
+# Go build cache
+/vendor/
+
+# Environment and secrets
+.env
+.env.*
+deployiq.yaml
+configs/deployiq.yaml
+*.key
+*.pem
+*.crt
+
+# Terraform
+terraform/.terraform/
+terraform/**/.terraform/
+terraform/*.tfstate
+terraform/**/*.tfstate
+terraform/*.tfstate.backup
+terraform/**/*.tfstate.backup
+terraform/*.tfvars
+terraform/**/*.tfvars
+.terraform.lock.hcl
+terraform/**/.terraform.lock.hcl
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# Logs
+*.log
+/tmp/
+
+# Kind kubeconfig
+kubeconfig
+kind-kubeconfig
+
+# Docker
+.docker/
+
+# Claude
+CLAUDE.md
+memory/

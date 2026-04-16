@@ -1,0 +1,14 @@
+apiVersion: v2
+name: deployiq
+description: AI-powered Kubernetes deployment pipeline with observability and LLM diagnostics
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords:
+  - deployiq
+  - kubernetes
+  - ai
+  - observability
+  - deployment
+maintainers:
+  - name: dhruv7539
